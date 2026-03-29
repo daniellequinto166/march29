@@ -1,0 +1,386 @@
+package userdashboard;
+
+
+import config.config;
+import config.session;
+import config.usersession;
+
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
+import javax.swing.JOptionPane;
+
+import userdashboard.userdashboard;
+import admindashboard.admindashboard;
+
+public class loginForm extends javax.swing.JFrame {
+
+    /**
+     * Creates new form loginForm
+     */
+    public loginForm() {
+        initComponents();
+        setLocationRelativeTo(null);
+       
+        
+         login.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        login.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                loginMouseClicked(evt);
+            }
+        });
+
+    }
+    private void loginMouseClicked(java.awt.event.MouseEvent evt) {
+    String username = u_username.getText().trim();
+    String password = String.valueOf(u_password.getPassword()).trim();
+
+    if (username.isEmpty() || password.isEmpty()) {
+        JOptionPane.showMessageDialog(this,
+                "Enter username and password",
+                "Warning",
+                JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    try {
+        Connection con = config.getConnection();
+        
+       String sql = "SELECT * FROM tbl_user WHERE username=? AND password=?";
+
+        PreparedStatement ps = con.prepareStatement(sql);
+        ps.setString(1, username);
+        ps.setString(2, password);
+
+     ResultSet rs = ps.executeQuery();
+     
+     
+
+        if (rs.next()) {
+session.username = rs.getString("username");
+session.role = rs.getString("role");
+session.fullname = rs.getString("fullname");
+session.email = rs.getString("email");
+session.phonenumber = rs.getString("phonenumber");
+session.id = rs.getInt("id");
+session.password = rs.getString("password"); // optional
+
+// ================== UPDATE STATUS ==================
+    try {
+        String updateStatus = "UPDATE tbl_user SET status=? WHERE id=?";
+        PreparedStatement psUpdate = con.prepareStatement(updateStatus);
+        psUpdate.setString(1, "active");  // set status to active
+        psUpdate.setInt(2, session.id);   // match the current user
+        psUpdate.executeUpdate();
+        psUpdate.close();
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Failed to update status: " + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE);
+    }
+
+
+            String role = rs.getString("role").trim().toLowerCase();
+
+            // ================== REDIRECT ==================
+            if (role.equals("admin")) {
+                new admindashboard().setVisible(true);
+            } 
+            else if (role.equals("client")) {
+                new userdashboard().setVisible(true);
+            } 
+            else {
+                JOptionPane.showMessageDialog(this,
+                        "Invalid role",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+          } else {
+            // ✅ Database user not found — check default user
+            if (username.equals("admin") && password.equals("admin123")) {
+                session.username = "admin";
+                session.role = "admin";
+                session.fullname = "Default Admin";
+                session.email = "admin@example.com";
+                session.phonenumber = "0000000000";
+                session.id = 0;
+                session.password = "admin123";
+
+                new admindashboard().setVisible(true);
+            } else if (username.equals("user") && password.equals("user123")) {
+                session.username = "user";
+                session.role = "client";
+                session.fullname = "Default User";
+                session.email = "user@example.com";
+                session.phonenumber = "0000000000";
+                session.id = 0;
+                session.password = "user123";
+
+                new userdashboard().setVisible(true);
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Invalid username or password",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+
+        rs.close();
+        ps.close();
+        con.close();
+
+        this.dispose(); // close login form after successful login
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Database error: " + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE);
+    }
+}
+
+
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jPanel1 = new javax.swing.JPanel();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        jPanel3 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jPanel4 = new javax.swing.JPanel();
+        login = new javax.swing.JLabel();
+        u_registration = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        u_password = new javax.swing.JPasswordField();
+        u_username = new javax.swing.JTextField();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jPanel2.setBackground(new java.awt.Color(102, 51, 0));
+        jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/logolf.png"))); // NOI18N
+        jPanel2.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 70, -1, -1));
+
+        jLabel8.setFont(new java.awt.Font("Trebuchet MS", 1, 36)); // NOI18N
+        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel8.setText("CEMETERY");
+        jPanel2.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 390, 300, 90));
+
+        jLabel9.setFont(new java.awt.Font("Trebuchet MS", 1, 36)); // NOI18N
+        jLabel9.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel9.setText("PAWS & PLOT ");
+        jPanel2.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 340, 300, 90));
+
+        jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 560, 620));
+
+        jPanel3.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jLabel1.setFont(new java.awt.Font("Trebuchet MS", 1, 55)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(102, 51, 0));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("LOG IN");
+        jPanel3.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 50, -1, -1));
+
+        jLabel2.setFont(new java.awt.Font("Trebuchet MS", 1, 16)); // NOI18N
+        jLabel2.setForeground(new java.awt.Color(102, 51, 0));
+        jLabel2.setText("Password:");
+        jPanel3.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 310, -1, -1));
+
+        jLabel3.setFont(new java.awt.Font("Trebuchet MS", 1, 16)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(102, 51, 0));
+        jLabel3.setText("Username:");
+        jPanel3.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 200, -1, -1));
+
+        jPanel4.setBackground(new java.awt.Color(102, 51, 0));
+
+        login.setFont(new java.awt.Font("Trebuchet MS", 1, 16)); // NOI18N
+        login.setForeground(new java.awt.Color(255, 255, 255));
+        login.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        login.setText("LOG IN");
+
+        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(login, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(login, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+
+        jPanel3.add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 420, 150, 60));
+
+        u_registration.setFont(new java.awt.Font("Trebuchet MS", 1, 16)); // NOI18N
+        u_registration.setForeground(new java.awt.Color(102, 51, 0));
+        u_registration.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        u_registration.setText("Sign Up");
+        u_registration.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                u_registrationMouseClicked(evt);
+            }
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                u_registrationMouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                u_registrationMouseExited(evt);
+            }
+        });
+        jPanel3.add(u_registration, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 530, -1, -1));
+
+        jLabel6.setFont(new java.awt.Font("Trebuchet MS", 0, 16)); // NOI18N
+        jLabel6.setForeground(new java.awt.Color(102, 51, 0));
+        jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel6.setText("OR");
+        jPanel3.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 500, -1, -1));
+
+        jLabel7.setFont(new java.awt.Font("Trebuchet MS", 0, 16)); // NOI18N
+        jLabel7.setForeground(new java.awt.Color(102, 51, 0));
+        jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel7.setText("Don't have an account?");
+        jPanel3.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 530, -1, -1));
+
+        jLabel4.setFont(new java.awt.Font("Trebuchet MS", 2, 16)); // NOI18N
+        jLabel4.setText("Forever in Our Hearts, Forever in Our Care.");
+        jPanel3.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 130, -1, -1));
+
+        u_password.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                u_passwordActionPerformed(evt);
+            }
+        });
+        jPanel3.add(u_password, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 330, 380, 60));
+
+        u_username.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                u_usernameActionPerformed(evt);
+            }
+        });
+        jPanel3.add(u_username, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 220, 380, 60));
+
+        jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 0, 550, 620));
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 621, Short.MAX_VALUE)
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void u_registrationMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_u_registrationMouseClicked
+    registerForm rf = new registerForm(); 
+    rf.setVisible(true);
+    rf.pack();
+    rf.setLocationRelativeTo(null); 
+    this.dispose();
+    }//GEN-LAST:event_u_registrationMouseClicked
+
+    private void u_registrationMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_u_registrationMouseEntered
+        u_registration.setBackground(new java.awt.Color(133,66,0)); 
+        
+    }//GEN-LAST:event_u_registrationMouseEntered
+
+    private void u_registrationMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_u_registrationMouseExited
+        u_registration.setBackground(new java.awt.Color(102,51,0));
+    }//GEN-LAST:event_u_registrationMouseExited
+
+    private void u_usernameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_u_usernameActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_u_usernameActionPerformed
+
+    private void u_passwordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_u_passwordActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_u_passwordActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(loginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(loginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(loginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(loginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new loginForm().setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JLabel login;
+    private javax.swing.JPasswordField u_password;
+    private javax.swing.JLabel u_registration;
+    private javax.swing.JTextField u_username;
+    // End of variables declaration//GEN-END:variables
+}
